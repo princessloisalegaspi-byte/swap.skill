@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap 💜 | Matchmaking</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #e5d4ff, #f7e9d7);
+      color: #4b306e;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background-color: #a685e2;
+      color: white;
+      padding: 20px 0;
+      border-bottom: 3px solid #f3d9ca;
+      box-shadow: 0px 4px 10px rgba(162, 130, 222, 0.4);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    nav {
+      margin-top: 10px;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 15px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    nav a:hover, nav a.active {
+      background-color: #f3d9ca;
+      color: #4b306e;
+    }
+
+    section.page-container {
+      padding: 40px 20px;
+    }
+
+    .cute-box {
+      background: #fffaf6;
+      border-radius: 25px;
+      padding: 30px;
+      margin: 20px auto;
+      box-shadow: 0 8px 20px rgba(175, 137, 210, 0.3);
+      max-width: 500px;
+    }
+
+    h3 {
+      color: #6b40b8;
+    }
+
+    .cute-input {
+      display: block;
+      margin: 12px auto;
+      padding: 12px 18px;
+      width: 80%;
+      border: 2px solid #d3aefb;
+      border-radius: 25px;
+      font-size: 1rem;
+      outline: none;
+      background-color: #fff;
+      transition: 0.3s;
+    }
+
+    .cute-input:focus {
+      border-color: #a685e2;
+      box-shadow: 0 0 8px #a685e2;
+    }
+
+    .cute-btn {
+      background-color: #a685e2;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      padding: 10px 18px;
+      margin: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .cute-btn:hover {
+      background-color: #d3aefb;
+      color: #4b306e;
+    }
+
+    .cute-btn.danger {
+      background-color: #f3d9ca;
+      color: #4b306e;
+    }
+
+    h4 {
+      margin-top: 25px;
+      color: #6b40b8;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      background: #f9efff;
+      border-radius: 15px;
+      margin: 6px auto;
+      padding: 8px 12px;
+      width: 80%;
+      box-shadow: 0 3px 6px rgba(162, 130, 222, 0.2);
+      color: #4b306e;
+    }
+
+    #matchResult {
+      font-weight: 500;
+      color: #5b378d;
+      margin: 10px auto;
+      background: #f1e5ff;
+      padding: 10px;
+      border-radius: 15px;
+      width: 80%;
+      box-shadow: inset 0 2px 5px rgba(162, 130, 222, 0.2);
+    }
+
+    footer {
+      background-color: #a685e2;
+      color: #fff;
+      padding: 15px 10px;
+      margin-top: 40px;
+      border-top: 3px solid #f3d9ca;
+      box-shadow: 0 -3px 10px rgba(162, 130, 222, 0.3);
+      font-size: 0.9rem;
+    }
+
+    footer p {
+      margin: 0;
+    }
+  </style>
+
+  <script>
+    function saveUser() {
+      const name = document.getElementById("userName").value.trim();
+      const teach = document.getElementById("skillTeach").value.trim();
+      const learn = document.getElementById("skillLearn").value.trim();
+
+      if (!name || !teach || !learn)
+        return alert("Please fill out all fields 🌸");
+
+      const users = JSON.parse(localStorage.getItem("skills")) || [];
+      users.push({ name, teach, learn });
+      localStorage.setItem("skills", JSON.stringify(users));
+
+      document.getElementById("userName").value = "";
+      document.getElementById("skillTeach").value = "";
+      document.getElementById("skillLearn").value = "";
+
+      alert("You’ve been added! Let’s find your match 💜");
+      displayUsers();
+    }
+
+    function findMatch() {
+      const users = JSON.parse(localStorage.getItem("skills")) || [];
+      const results = [];
+
+      users.forEach((u1) => {
+        users.forEach((u2) => {
+          if (
+            u1.name !== u2.name &&
+            u1.teach.toLowerCase() === u2.learn.toLowerCase() &&
+            u1.learn.toLowerCase() === u2.teach.toLowerCase()
+          ) {
+            results.push(`💞 ${u1.name} & ${u2.name} — Perfect Skill Match!`);
+          }
+        });
+      });
+
+      document.getElementById("matchResult").innerHTML =
+        results.length > 0
+          ? results.join("<br>")
+          : "No perfect matches yet 😢 Try adding more users!";
+    }
+
+    function displayUsers() {
+      const users = JSON.parse(localStorage.getItem("skills")) || [];
+      const list = document.getElementById("userList");
+      list.innerHTML = "";
+      users.forEach((u) => {
+        const item = document.createElement("li");
+        item.textContent = `${u.name} — teaches ${u.teach}, wants ${u.learn}`;
+        list.appendChild(item);
+      });
+    }
+
+    function clearData() {
+      localStorage.removeItem("skills");
+      displayUsers();
+      document.getElementById("matchResult").innerHTML = "";
+    }
+
+    window.onload = displayUsers;
+  </script>
+</head>
+<body>
+  <header>
+    <h1>SkillSwap 💜</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="match.html" class="active">Matchmaking</a>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Talk With Us</a>
+    </nav>
+  </header>
+
+  <section class="page-container">
+    <div class="cute-box">
+      <h3>🤝 Find Your Match</h3>
+      <p>Enter your name and skills below to find your perfect learning buddy 💫</p>
+
+      <input id="userName" class="cute-input" type="text" placeholder="Your Name 💜" />
+      <input id="skillTeach" class="cute-input" type="text" placeholder="Skill You Can Teach 🌸" />
+      <input id="skillLearn" class="cute-input" type="text" placeholder="Skill You Want to Learn 💫" />
+
+      <button class="cute-btn" onclick="saveUser()">Add Me 🌷</button>
+      <button class="cute-btn" onclick="findMatch()">Find Matches 💜</button>
+      <button class="cute-btn danger" onclick="clearData()">Clear All Data 🧹</button>
+
+      <h4>💞 Match Results:</h4>
+      <p id="matchResult"></p>
+
+      <h4>🌸 All Users:</h4>
+      <ul id="userList"></ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 SkillSwap | Made by Group 5 as their Capstone Project 🌷</p>
+  </footer>
+</body>
+</html>
